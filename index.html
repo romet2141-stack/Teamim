@@ -26,14 +26,23 @@ try { tok = localStorage.getItem('teamim_tok') || ''; } catch (e) {}
 // כניסה חד-פעמית מקישור עם #t= (לא נשמר כאן; נשמר רק כשהאפליקציה מאשרת את החיבור)
 var h = /^#t=([0-9a-f]{20,})$/.exec(location.hash);
 if (h) { tok = h[1]; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
-document.getElementById('app').src = APP + (tok ? '?t=' + encodeURIComponent(tok) : '');
+// מייל שמחכה לקוד (למקרה שהאייפון סגר את האפליקציה בזמן שהעובד הלך למייל)
+var pend = '';
+if (!tok) { try { var p = JSON.parse(localStorage.getItem('teamim_pend') || 'null'); if (p && Date.now() - p.at < 15 * 6e4) pend = p.e; } catch (e) {} }
+document.getElementById('app').src = APP + (tok ? '?t=' + encodeURIComponent(tok) : pend ? '?e=' + encodeURIComponent(pend) : '');
 // האפליקציה שולחת לכאן את החיבור אחרי כניסה (או ריק אחרי יציאה)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
-  if (!e.data || typeof e.data.ybtTok !== 'string') return;
+  if (!e.data) return;
   try {
-    if (e.data.ybtTok) localStorage.setItem('teamim_tok', e.data.ybtTok);
-    else localStorage.removeItem('teamim_tok');
+    if (typeof e.data.ybtPend === 'string') {
+      if (e.data.ybtPend) localStorage.setItem('teamim_pend', JSON.stringify({ e: e.data.ybtPend, at: Date.now() }));
+      else localStorage.removeItem('teamim_pend');
+    }
+    if (typeof e.data.ybtTok === 'string') {
+      if (e.data.ybtTok) { localStorage.setItem('teamim_tok', e.data.ybtTok); localStorage.removeItem('teamim_pend'); }
+      else localStorage.removeItem('teamim_tok');
+    }
   } catch (x) {}
 });
 </script>

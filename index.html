@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>טעמים</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="טעמים">
+<meta name="theme-color" content="#ffffff">
+<style>
+html,body{margin:0;height:100%;background:#fff}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="app" title="טעמים - יומן בטיחות" allow="camera; clipboard-write"></iframe>
+<script>
+// דף כניסה: פותח את אפליקציית "יומן בטיחות מזון" ושומר את החיבור של העובד במכשיר.
+var APP = 'https://script.google.com/macros/s/AKfycbwWGdnl47giDk9CJQepJwfnKsb2ac3QhOG1xilVQmkLaCLJmGLQcgACdqW-oqi3Dada1Q/exec';
+var tok = '';
+try { tok = localStorage.getItem('teamim_tok') || ''; } catch (e) {}
+document.getElementById('app').src = APP + (tok ? '?t=' + encodeURIComponent(tok) : '');
+// האפליקציה שולחת לכאן את החיבור אחרי כניסה (או ריק אחרי יציאה)
+window.addEventListener('message', function (e) {
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+  if (!e.data || typeof e.data.ybtTok !== 'string') return;
+  try {
+    if (e.data.ybtTok) localStorage.setItem('teamim_tok', e.data.ybtTok);
+    else localStorage.removeItem('teamim_tok');
+  } catch (x) {}
+});
+</script>
+</body>
+</html>
